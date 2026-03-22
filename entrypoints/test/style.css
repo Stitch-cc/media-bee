@@ -1,0 +1,31 @@
+:root {
+  --bg: #f3f6f4;
+  --bg-accent: #e2ece8;
+  --panel: #ffffff;
+  --text: #152521;
+  --muted: #516661;
+  --line: #c8d7d1;
+  --focus: #0f766e;
+  --focus-strong: #0a4f49;
+  --danger: #b42318;
+  --ok: #087443;
+  font-family: 'IBM Plex Sans', 'Noto Sans SC', 'Segoe UI', sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--text);
+  background:
+    radial-gradient(1200px 500px at 100% -100px, #cde1d9 10%, transparent 60%),
+    radial-gradient(900px 480px at -200px 100%, #dbe8e3 0%, transparent 65%),
+    var(--bg);
+}
+
+#app {
+  min-height: 100vh;
+}
