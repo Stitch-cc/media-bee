@@ -7,7 +7,7 @@ export default defineConfig({
     action: {
       default_title: 'Open Media Bee',
     },
-    permissions: ['tabs'],
+    permissions: ['tabs', 'downloads'],
     host_permissions: ['<all_urls>'],
   },
 });

@@ -1,4 +1,4 @@
-import {
+﻿import {
   Parser as M3U8Parser,
   type Manifest as M3U8Manifest,
   type PlaylistItem as M3U8PlaylistItem,
@@ -66,9 +66,12 @@ export type CatalogSegment = {
   trackRef: string;
   kind: 'init' | 'media';
   order: number;
+  mediaSequence: number | null;
   url: string;
   durationSec: number | null;
   byteRange: ByteRange | null;
+  discontinuity: boolean;
+  programDateTime: string | null;
   isEncrypted: boolean;
   method: EncryptionMethod;
 };
@@ -219,6 +222,9 @@ type ParsedSegment = M3U8Segment & {
   byterange?: ParsedByteRange;
   map?: ParsedMap;
   key?: ParsedKey;
+  discontinuity?: boolean;
+  programDateTime?: string;
+  dateTimeString?: string;
 };
 
 type ParsedPlaylist = M3U8PlaylistItem & {
@@ -765,9 +771,12 @@ function pushSegmentNode(
     trackRef: string;
     kind: 'init' | 'media';
     order: number;
+    mediaSequence: number | null;
     url: string;
     durationSec: number | null;
     byteRange: ByteRange | null;
+    discontinuity: boolean;
+    programDateTime: string | null;
     encryption: EncryptionDetail;
     priorityHint: number;
   },
@@ -778,9 +787,12 @@ function pushSegmentNode(
     trackRef: params.trackRef,
     kind: params.kind,
     order: params.order,
+    mediaSequence: params.mediaSequence,
     url: params.url,
     durationSec: params.durationSec,
     byteRange: params.byteRange,
+    discontinuity: params.discontinuity,
+    programDateTime: params.programDateTime,
     isEncrypted: params.encryption.isEncrypted,
     method: params.encryption.method,
   });
@@ -842,9 +854,12 @@ function collectTrackSegments(
         trackRef: params.trackRef,
         kind: 'init',
         order: -1,
+        mediaSequence: null,
         url: mapUrl,
         durationSec: null,
         byteRange: toByteRange(segment.map?.byterange),
+        discontinuity: false,
+        programDateTime: null,
         encryption,
         priorityHint: 0,
       });
@@ -857,13 +872,17 @@ function collectTrackSegments(
     }
 
     const order = toNumber(segment.number) ?? i;
+    const programDateTime = asString(segment.programDateTime) ?? asString(segment.dateTimeString);
     pushSegmentNode(state, {
       trackRef: params.trackRef,
       kind: 'media',
       order,
+      mediaSequence: toNumber(segment.number),
       url: segmentUrl,
       durationSec: toNumber(segment.duration),
       byteRange: toByteRange(segment.byterange),
+      discontinuity: segment.discontinuity === true,
+      programDateTime,
       encryption,
       priorityHint: order,
     });
@@ -1398,4 +1417,5 @@ export function formatVariantLabel(variant: RenditionOptionView): string {
   const codec = variant.codec ?? '-';
   return `${resolution} / ${bitrate} / ${codec}`;
 }
+
 
