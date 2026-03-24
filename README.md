@@ -2,11 +2,11 @@
 
 基于浏览器插件的低内存流式媒体处理项目：
 
-`MPD/M3U8 解析 -> 分片拉取 -> 流式合并 -> 可选流式解密 -> 流式输出`
+`MPD/M3U8 清单解析（m3u8-parser/mpd-parser） -> 分片拉取 -> 流式合并 -> 可选流式解密 -> 流式输出`
 
 ## 当前阶段（Phase 1）
 
-- 已完成：`dasha` 解析模块封装（URL 输入）
+- 已完成：基于 `m3u8-parser` / `mpd-parser` 的清单解析模块封装（URL 输入）
 - 已完成：单文件测试页（`entrypoints/test.html`）
 - 已完成：点击扩展 action 自动“已有则聚焦，无则新建”打开测试页
 
@@ -19,7 +19,7 @@
 
 ## 核心架构
 
-1. `ManifestParser`：将 MPD/M3U8 解析为统一清单模型。
+1. `ManifestParser`：基于 `m3u8-parser` / `mpd-parser` 将 MPD/M3U8 解析为统一清单模型。
 2. `SegmentPlanner`：生成轨道与分片执行计划。（待开发）
 3. `SegmentFetcher`：按超时/重试/并发策略拉取分片。（待开发）
 4. `MediaMerger`：以流式方式执行合并与封装。（待开发）
@@ -46,15 +46,16 @@
 - Firefox 当前不具备与 Chromium File System Access（`showDirectoryPicker`）等价的目录流式直写能力。
 - 产品交互与文案必须明确该能力差异，避免误导用户。
 
-## 依赖与许可证基线（2026-03-21）
+## 依赖与许可证基线（2026-03-24）
 
-- `dasha@4.0.0-alpha.12` - MIT
+- `m3u8-parser@7.2.0` - Apache-2.0
+- `mpd-parser@1.3.1` - Apache-2.0
 - `mediabunny@1.40.0` - MPL-2.0（后续阶段接入）
 - `shifro@0.2.0` - AGPL-3.0（后续阶段接入）
 
 注意：
 
-- 当前 dasha alpha 构建包含 `node:*` 模块引用告警，浏览器端需以测试页实际验证为准。
+- 当前清单解析栈已切换为 `m3u8-parser` / `mpd-parser`，浏览器端行为以测试页实际验证为准。
 - 由于使用 `shifro`（AGPL-3.0），分发构建时需要满足 AGPL 义务（源码可得、许可证声明、相关合规流程）。
 
 ## 常用脚本
